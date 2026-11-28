@@ -1,5 +1,6 @@
 """Tables. A dining table's state is derived from its current seating; there is deliberately no `state`
-column on tables."""
+column on tables. The real wait is stamped once and never recomputed.
+"""
 from datetime import datetime
 
 from sqlalchemy import DateTime, ForeignKey, Integer, String
@@ -31,12 +32,13 @@ class DiningTable(Base):
 class Party(Base):
     __tablename__ = "parties"
     id: Mapped[int] = mapped_column(primary_key=True)
-    branch_id: Mapped[int] = mapped_column( ForeignKey("branches.id"))
+    branch_id: Mapped[int] = mapped_column(ForeignKey("branches.id"))
     name: Mapped[str] = mapped_column(String(60))
     covers: Mapped[int] = mapped_column(Integer)
     phone: Mapped[str | None] = mapped_column(String(16), nullable=True)
     state: Mapped[str] = mapped_column(String(12))                     # waiting | seated | left | cleared
     joined_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     position: Mapped[int] = mapped_column(Integer)
-
-    
+    quoted_minutes: Mapped[int] = mapped_column(Integer, nullable=False)  # the promise, stored at join
+    quoted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    waited_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)   # the truth, stamped at seating
