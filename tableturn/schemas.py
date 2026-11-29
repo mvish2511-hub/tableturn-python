@@ -112,3 +112,5 @@ class SettingsOut(BaseModel):
     max_covers: int
 
 
+class HealthOut(BaseModel):
+    status: Literal["ok"]
