@@ -1,5 +1,4 @@
 """Modular routers, docs that list every error an endpoint can really answer, one handler for every error body."""
-
 import json
 import logging
 import subprocess
@@ -25,7 +24,7 @@ EXPECTED = {
         "seatings",
         {
             "404": {"/errors/no-such-party", "/errors/no-such-table"},
-            "409": {"/errors/table-too-small", "/errors/already-seated", "/errors/table-not-cleared"},
+            "409": {"/errors/table-too-small", "/errors/already-seated", "/errors/table-not-cleared", "/errors/overtaking"},
             "422": {"/errors/validation"},
         },
     ),
@@ -35,6 +34,7 @@ EXPECTED = {
         "post",
     ): ("seatings", {"404": {"/errors/no-such-seating"}, "409": {"/errors/not-left-yet", "/errors/already-cleared"}}),
     ("/parties/{party_id}", "get"): ("parties", {"404": {"/errors/no-such-party"}}),
+    ("/settings", "get"): ("settings", {}),
 }
 
 
@@ -108,7 +108,7 @@ def test_framework_errors_are_problem_json_too(client):
     """One handler produces every error body: a path the app does not serve and a method a path does not accept."""
     r = client.get("/nope")
     assert r.status_code == 404 and r.headers["content-type"].startswith(PROBLEM)
-    assert r.json() == {"type": "/errors/not-found", "title": "No such resource", "status": 404, "detail": "There is nothing at /nope"}
+    assert r.json() == {"type", "title", "status", "detail", "There is nothing at /nope"}
     r = client.delete("/branches/Baner/tables")
     assert r.status_code == 405 and r.headers["content-type"].startswith(PROBLEM)
     assert r.json()["type"] == "/errors/method-not-allowed" and r.json()["title"] == "Method not allowed"

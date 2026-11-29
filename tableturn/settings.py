@@ -1,7 +1,11 @@
 """One settings object, read once at start-up. Nothing is hard-coded.
 Every field here has a default; the environment can change it."""
+from typing import Literal
+
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+Upgrade = Literal["never", "when_nobody_larger_waits", "always"]
 
 
 class Settings(BaseSettings):
@@ -9,6 +13,7 @@ class Settings(BaseSettings):
 
     database_url: str = "sqlite:///./tableturn.db"
     default_quote_minutes: int = 40                              # the wait every party is quoted
+    small_party_upgrade: Upgrade = "when_nobody_larger_waits"    # may a party take a table with more seats than covers
     seed_dir: str = "seed"
     host: str = "0.0.0.0"                                        # bind every interface
     port: int = Field(default=8080, ge=1, le=65535)

@@ -8,6 +8,7 @@ from ..errors import (
     NoSuchSeating,
     NoSuchTable,
     NotLeftYet,
+    Overtaking,
     TableNotCleared,
     TableTooSmall,
 )
@@ -22,7 +23,7 @@ from ..schemas import ClearOut, LeaveOut, SeatIn, SeatOut
 from ..services import seatings
 from ..services.seed import BRANCH
 from ..services.tables import get_branch
-from . import ClockDep, SessionDep
+from . import ClockDep, SessionDep, SettingsDep
 
 
 router = APIRouter(prefix="/seatings", tags=["seatings"])
@@ -38,6 +39,7 @@ router = APIRouter(prefix="/seatings", tags=["seatings"])
             (TableTooSmall, "T11 seats 4; the party has 6 covers"),
             (AlreadySeated, "W031 is already seated (state seated)"),
             (TableNotCleared, "T12 has not been cleared since W030 left"),
+            (Overtaking, "W029 (4) is waiting and fits T11; seat them first", {"must_seat_first": "W029"}),
             (NoSuchParty, "There is no party 'W999' on the Baner list"),
             (NoSuchTable, "There is no table 'T99' in branch Baner"),
         ),
@@ -49,6 +51,7 @@ def seat(
     body: SeatIn,
     session: SessionDep,
     clock: ClockDep,
+    settings: SettingsDep,
 ) -> SeatOut:
     branch = get_branch(session, BRANCH[0])
 
@@ -58,6 +61,7 @@ def seat(
         body.party_id,
         body.table,
         clock,
+        settings,
     )
 
     party = session.get(Party, seating.party_id)
